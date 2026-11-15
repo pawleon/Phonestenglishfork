@@ -13,7 +13,7 @@ import { cleanContactName, contactNameKey, redirectedContactKey, resolveIdentity
 export const EXT_NAME = 'glassphone';
 // Версия для сверки инстансов (ПК ↔ айфон): видна в настройках и в консоли.
 // БАМПАТЬ при каждом коммите вместе с manifest.json!
-export const GP_VERSION = '2.58.1';
+export const GP_VERSION = '2.59.0';
 const META_KEY = 'glassphone';
 
 // ── Глобальные настройки ──
@@ -146,6 +146,7 @@ export function getSettings() {
     // если отдельного флага ещё нет, сохраняем прежнее поведение пользователя.
     const hadFigureSpacesSetting = Object.prototype.hasOwnProperty.call(s, 'useFigureSpaces');
     for (const k in def) if (s[k] === undefined) s[k] = def[k];
+    s.lang = 'en'; // Existing Russian UI selections are migrated to this English-only fork.
     if (!hadFigureSpacesSetting) s.useFigureSpaces = !!s.usePrefill;
     if (!s.themeCustom || typeof s.themeCustom !== 'object' || Array.isArray(s.themeCustom)) {
         s.themeCustom = { ...def.themeCustom };

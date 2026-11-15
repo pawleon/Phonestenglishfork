@@ -30,14 +30,14 @@ function fmtDuration(seconds){return String(Math.floor(seconds/60)).padStart(2,'
 function avatar(c){const src=getContactAvatar(c.key||keyOf(c.name));return src?'<img src="'+esc(src)+'" alt="">':'<span>'+esc((c.name||'?').slice(0,1).toUpperCase())+'</span>';}
 function journal(call){
     if(call.logged)return;call.logged=true;
-    const title=getUserName()+(call.direction==='in'?(call.started?' разговаривает по телефону с ':' отклоняет входящий звонок от '):' звонит ')+call.name;
+    const title=getUserName()+(call.direction==='in'?(call.started?' talks on the phone with ':' declines a call from '):' calls ')+call.name;
     const lines=call.transcript.map(t=>(t.role==='user'?getUserName():call.name)+': '+t.text).join('\n').slice(-4500);
-    logSocialToChat(title+'. '+(call.status==='ended'?'Разговор завершён ('+fmtDuration(duration(call))+'). ':'Связаться не удалось: '+(call.reason||call.status)+'. ')+lines,{priv:true,marker:'call:'+call.id});
+    logSocialToChat(title+'. '+(call.status==='ended'?'Call ended ('+fmtDuration(duration(call))+'). ':'Could not connect: '+(call.reason||call.status)+'. ')+lines,{priv:true,marker:'call:'+call.id});
 }
 export function endPhoneCall(id){
     const call=findCall(id);if(!call)return;
     const wasActive=call.status==='active';if(!['connecting','active','ringing'].includes(call.status))return;
-    call.status=wasActive?'ended':call.direction==='in'?'declined':'cancelled';if(!wasActive)call.reason=call.direction==='in'?'Вызов отклонён':'Вызов отменён';call.ended=Date.now();call.unread=false;
+    call.status=wasActive?'ended':call.direction==='in'?'declined':'cancelled';if(!wasActive)call.reason=call.direction==='in'?'Call declined':'Call cancelled';call.ended=Date.now();call.unread=false;
     journal(call);saveMeta();
 }
 async function connect(call,forceIncoming=false){

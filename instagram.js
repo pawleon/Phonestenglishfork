@@ -45,7 +45,7 @@ export async function sendIgDm(id,text='',share=null){
     const sent=addIgDm(thread,{dir:'out',text,share});if(!sent)return null;
     const label=igPerson(thread).name;
     const forwarded=messageForward(share);
-    logSocialToChat(getUserName()+' пишет '+thread.author+' (в контактах «'+label+'») в Instagram Direct: '+(text||'пересылает сообщение')+(share?' [переслано: '+(forwarded?forwarded.messages.length+' сообщений':share.author+' — '+share.text)+']':''),{priv:true,marker:'igdm:'+sent.message.id,
+    logSocialToChat(getUserName()+' messages '+thread.author+' (saved contact: “'+label+'”) on Instagram Direct: '+(text||'forwards a message')+(share?' [forwarded: '+(forwarded?forwarded.messages.length+' messages':share.author+' — '+share.text)+']':''),{priv:true,marker:'igdm:'+sent.message.id,
         ...(forwarded?{context:{app:'instagram',from:getUserName(),to:thread.author,forward:forwarded}}:{})});
     return requestIgReply(owner,thread,sent);
 }

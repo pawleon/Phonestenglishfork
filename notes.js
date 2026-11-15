@@ -1,6 +1,6 @@
 import { isPhoneAppInstalled } from './state.js';
 // Заметки: личные записи в телефоне. По умолчанию СЕКРЕТНЫ (модель не видит);
-// тумблер «видна модели» отправляет заметку в инжект как фоновое знание
+// тумблер «видна модели” отправляет заметку в инжект как фоновое знание
 // нарратора (персонажи всё равно не знают, пока она не покажет).
 
 import { getMeta, saveMeta } from './state.js';
@@ -32,7 +32,7 @@ export function updateNote(id, text) {
     // Открытую заметку правим и в истории: старая строка журнала устарела
     if (n.shared) {
         removeJournalEntry(noteMarker(n.id));
-        journalNote(n, 'правит');
+        journalNote(n, 'edits');
     }
     return true;
 }
@@ -52,7 +52,7 @@ function noteMarker(id) { return `note:${id}`; }
 
 function journalNote(n, verb) {
     try {
-        logSocialToChat(`${getUserName()} ${verb} заметку в телефоне: «${String(n.text).slice(0, 400)}»`,
+        logSocialToChat(`${getUserName()} ${verb} a note on their phone: “${String(n.text).slice(0, 400)}”`,
             { marker: noteMarker(n.id), priv: true });
     } catch (e) { /* ignore */ }
 }
@@ -62,7 +62,7 @@ export function toggleNoteShared(id) {
     if (!n) return false;
     n.shared = !n.shared;
     saveMeta();
-    if (n.shared) journalNote(n, 'открывает');
+    if (n.shared) journalNote(n, 'shares');
     else removeJournalEntry(noteMarker(n.id));
     return n.shared;
 }
@@ -72,8 +72,8 @@ export function getSharedNotes() {
 }
 
 // Блок для инжекта — только если есть расшаренные заметки (иначе 0 токенов).
-// Формулировка важна: прошлая («фоновое знание, персонажи НЕ знают») читалась
-// как «не используй», и модель заметки честно игнорировала. Открытую заметку
+// Формулировка важна: прошлая («фоновое знание, персонажи НЕ знают”) читалась
+// как «не используй”, и модель заметки честно игнорировала. Открытую заметку
 // она открывает специально — значит хочет, чтобы та работала в сцене.
 export function notesInjectBlock() {
     if (!isPhoneAppInstalled('notes')) return '';

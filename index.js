@@ -43,78 +43,75 @@ function setupSettingsPanel() {
     <div class="gp-settings-header">
         <div class="gp-settings-title">
             <span class="gp-settings-status-dot" aria-hidden="true"></span>
-            <span><b>Телефон</b><small id="gp-settings-status"></small></span>
+            <span><b>Phone</b><small id="gp-settings-status"></small></span>
         </div>
-        <select id="gp-set-lang" class="text_pole gp-settings-language" aria-label="Язык / Language">
-            <option value="ru" ${s.lang !== 'en' ? 'selected' : ''}>Русский</option>
-            <option value="en" ${s.lang === 'en' ? 'selected' : ''}>English</option>
-        </select>
+        <span class="gp-settings-language" aria-label="Language">English</span>
         
     </div>
     <div class="gp-settings-body">
         <div class="gp-settings-quick">
-            <label><input type="checkbox" id="gp-set-enabled" ${s.isEnabled ? 'checked' : ''}><span>Включено</span></label>
-            <label><input type="checkbox" id="gp-set-fab" ${s.showFab ? 'checked' : ''}><span>Плавающая кнопка</span></label>
-            <label><input type="checkbox" id="gp-set-inject" ${s.injectPrompt ? 'checked' : ''}><span>Инструкции для модели</span></label>
+            <label><input type="checkbox" id="gp-set-enabled" ${s.isEnabled ? 'checked' : ''}><span>Enabled</span></label>
+            <label><input type="checkbox" id="gp-set-fab" ${s.showFab ? 'checked' : ''}><span>Floating button</span></label>
+            <label><input type="checkbox" id="gp-set-inject" ${s.injectPrompt ? 'checked' : ''}><span>Model instructions</span></label>
             <label><input type="checkbox" id="gp-set-quiet" ${s.quietMode ? 'checked' : ''}><span>Quiet Mode<small class="gp-quiet-hint">Automatic incoming activity paused; manual shop actions still work</small></span></label>
         </div>
 
         <details class="gp-settings-group">
-            <summary><i class="fa-solid fa-layer-group"></i><span><b>Модель и контекст</b><small>Профиль, история и параметры ответа</small></span><i class="fa-solid fa-chevron-down gp-settings-chevron"></i></summary>
+            <summary><i class="fa-solid fa-layer-group"></i><span><b>Model and context</b><small>Profile, history, and response settings</small></span><i class="fa-solid fa-chevron-down gp-settings-chevron"></i></summary>
             <div class="gp-settings-group-body gp-settings-grid">
-                <label class="gp-settings-field"><span>Глубина инжекта</span><input type="number" id="gp-set-depth" class="text_pole gp-settings-number" min="0" max="100" step="1" value="${Math.max(0, Number(s.injectDepth) || 0)}"><small>0 — перед последним ходом</small></label>
+                <label class="gp-settings-field"><span>Injection depth</span><input type="number" id="gp-set-depth" class="text_pole gp-settings-number" min="0" max="100" step="1" value="${Math.max(0, Number(s.injectDepth) || 0)}"><small>0 — перед последним ходом</small></label>
                 <label class="gp-settings-field"><span>Max response length</span><input type="number" id="gp-set-maxtokens" class="text_pole gp-settings-number" min="0" max="32000" step="256" value="${s.socialMaxTokens || 0}"><small>Upper limit, 0 = task-specific. This is not the main chat's API maximum.</small></label>
                 <label class="gp-settings-field"><span>Thinking-model output headroom</span><input type="number" id="gp-set-thinking-headroom" class="text_pole gp-settings-number" min="0" max="16000" step="256" value="${s.socialThinkingHeadroom ?? 4096}"><small>Extra output tokens for reasoning. 0 = original small budgets. More tokens may cost more.</small></label>
-                <label class="gp-settings-field gp-settings-wide"><span>Профиль генерации телефона</span><span class="gp-settings-control-row"><select id="gp-set-profile" class="text_pole"></select><button class="menu_button gp-settings-icon-button" id="gp-profile-test" type="button" title="Проверить профиль (маленький запрос)" aria-label="Проверить профиль (маленький запрос)"><i class="fa-solid fa-plug-circle-check"></i></button></span><small>SMS, Direct, звонки и соцсети. Без выбранного профиля — текущий API.</small></label>
-                <label class="gp-settings-field"><span>Контекст соцсетей</span><select id="gp-set-ctxmode" class="text_pole"><option value="rich" ${s.socialContextMode !== 'lite' ? 'selected' : ''}>История + лорбук + карточка бота</option><option value="lite" ${s.socialContextMode === 'lite' ? 'selected' : ''}>Только срез истории</option></select><small>SMS, Direct и звонки всегда получают карточку, лорбук и историю ролевой. Чужие переписки исключены.</small></label>
-                <label class="gp-settings-field"><span>Твой ник (@)</span><input type="text" id="gp-set-handle" class="text_pole" maxlength="21" placeholder="авто из имени"></label>
-                <label class="gp-settings-field"><span>Узнать автора анонимки</span><input type="number" id="gp-set-anonprice" class="text_pole gp-settings-number" min="0" step="100" value="${Number(s.anonRevealPrice) || 2500}"><small>цена первого имени, дальше растёт</small></label>
+                <label class="gp-settings-field gp-settings-wide"><span>Phone generation profile</span><span class="gp-settings-control-row"><select id="gp-set-profile" class="text_pole"></select><button class="menu_button gp-settings-icon-button" id="gp-profile-test" type="button" title="Проверить профиль (маленький запрос)" aria-label="Проверить профиль (маленький запрос)"><i class="fa-solid fa-plug-circle-check"></i></button></span><small>SMS, Direct, звонки и соцсети. Без выбранного профиля — текущий API.</small></label>
+                <label class="gp-settings-field"><span>Social context</span><select id="gp-set-ctxmode" class="text_pole"><option value="rich" ${s.socialContextMode !== 'lite' ? 'selected' : ''}>История + лорбук + карточка бота</option><option value="lite" ${s.socialContextMode === 'lite' ? 'selected' : ''}>Только срез истории</option></select><small>SMS, Direct и звонки всегда получают карточку, лорбук и историю ролевой. Чужие переписки исключены.</small></label>
+                <label class="gp-settings-field"><span>Your handle (@)</span><input type="text" id="gp-set-handle" class="text_pole" maxlength="21" placeholder="automatic from name"></label>
+                <label class="gp-settings-field"><span>Reveal anonymous poster</span><input type="number" id="gp-set-anonprice" class="text_pole gp-settings-number" min="0" step="100" value="${Number(s.anonRevealPrice) || 2500}"><small>цена первого имени, дальше растёт</small></label>
                 <div class="gp-settings-checks gp-settings-wide">
-                    <label><input type="checkbox" id="gp-set-hide" ${s.hideSmsInChat !== false ? 'checked' : ''}><span>Скрывать смс-переписку из ленты чата</span></label>
-                    <label><input type="checkbox" id="gp-set-scam" ${s.scamEnabled !== false ? 'checked' : ''}><span>Спам и мошенники в смс</span></label>
-                    <label><input type="checkbox" id="gp-set-anon" ${s.anonChannel !== false ? 'checked' : ''}><span>Анонимка «Подслушано» в каналах</span></label>
-                    <label><input type="checkbox" id="gp-set-prefill" ${s.usePrefill ? 'checked' : ''}><span>Префилл ответа</span></label>
-                    <label><input type="checkbox" id="gp-set-figspaces" ${s.useFigureSpaces ? 'checked' : ''}><span>Фигурные пробелы в ответе</span></label>
+                    <label><input type="checkbox" id="gp-set-hide" ${s.hideSmsInChat !== false ? 'checked' : ''}><span>Hide SMS conversations from chat feed</span></label>
+                    <label><input type="checkbox" id="gp-set-scam" ${s.scamEnabled !== false ? 'checked' : ''}><span>SMS spam and scams</span></label>
+                    <label><input type="checkbox" id="gp-set-anon" ${s.anonChannel !== false ? 'checked' : ''}><span>Anonymous Overheard channel</span></label>
+                    <label><input type="checkbox" id="gp-set-prefill" ${s.usePrefill ? 'checked' : ''}><span>Response prefill</span></label>
+                    <label><input type="checkbox" id="gp-set-figspaces" ${s.useFigureSpaces ? 'checked' : ''}><span>Figure spaces in responses</span></label>
                 </div>
             </div>
         </details>
 
         <details class="gp-settings-group">
-            <summary><i class="fa-solid fa-image"></i><span><b>Изображения</b><small>Модель, формат и промпты</small></span><i class="fa-solid fa-chevron-down gp-settings-chevron"></i></summary>
+            <summary><i class="fa-solid fa-image"></i><span><b>Images</b><small>Model, format, and prompts</small></span><i class="fa-solid fa-chevron-down gp-settings-chevron"></i></summary>
             <div class="gp-settings-group-body gp-settings-grid">
-                <label class="gp-settings-field gp-settings-wide"><span>Модель картинок</span><span class="gp-settings-control-row"><input type="text" id="gp-set-imgmodel" class="text_pole" list="gp-imgmodels" placeholder="авто"><datalist id="gp-imgmodels"></datalist><button class="menu_button gp-settings-icon-button" id="gp-imgmodel-refresh" type="button" title="Загрузить список моделей" aria-label="Загрузить список моделей"><i class="fa-solid fa-rotate"></i></button></span></label>
-                <label class="gp-settings-field gp-hidden" id="gp-imgcfg-row"><span>Картинко-расширение</span><select id="gp-set-imgcfg" class="text_pole"></select></label>
-                <label class="gp-settings-field"><span>Профиль картинко-расширения</span><select id="gp-set-imgprofile" class="text_pole"></select></label>
-                <label class="gp-settings-field"><span>Стиль картинок телефона</span><select id="gp-set-imgstyle" class="text_pole"></select></label>
-                <label class="gp-settings-field gp-settings-wide"><span>Внешний блок для всех картинок телефона</span><span class="gp-settings-control-row"><select id="gp-set-imgblock" class="text_pole"></select><button id="gp-imgblock-refresh" class="menu_button gp-settings-icon-button" type="button" title="Обновить список блоков" aria-label="Обновить список блоков"><i class="fa-solid fa-rotate"></i></button></span><small>Блок составляет промпт через свой API. Используются его инструкции, шаблон и контекст. Если выбран блок, отдельный перевод в Booru-теги не запускается.</small></label>
+                <label class="gp-settings-field gp-settings-wide"><span>Image model</span><span class="gp-settings-control-row"><input type="text" id="gp-set-imgmodel" class="text_pole" list="gp-imgmodels" placeholder="авто"><datalist id="gp-imgmodels"></datalist><button class="menu_button gp-settings-icon-button" id="gp-imgmodel-refresh" type="button" title="Загрузить список моделей" aria-label="Загрузить список моделей"><i class="fa-solid fa-rotate"></i></button></span></label>
+                <label class="gp-settings-field gp-hidden" id="gp-imgcfg-row"><span>Image extension</span><select id="gp-set-imgcfg" class="text_pole"></select></label>
+                <label class="gp-settings-field"><span>Image extension profile</span><select id="gp-set-imgprofile" class="text_pole"></select></label>
+                <label class="gp-settings-field"><span>Phone image style</span><select id="gp-set-imgstyle" class="text_pole"></select></label>
+                <label class="gp-settings-field gp-settings-wide"><span>External block for phone images</span><span class="gp-settings-control-row"><select id="gp-set-imgblock" class="text_pole"></select><button id="gp-imgblock-refresh" class="menu_button gp-settings-icon-button" type="button" title="Обновить список блоков" aria-label="Обновить список блоков"><i class="fa-solid fa-rotate"></i></button></span><small>Блок составляет промпт через свой API. Используются его инструкции, шаблон и контекст. Если выбран блок, отдельный перевод в Booru-теги не запускается.</small></label>
                 <div class="gp-settings-checks gp-settings-wide">
-                    <label><input type="checkbox" id="gp-set-square" ${s.imageGenSquare !== false ? 'checked' : ''}><span>Картинки постов — квадрат 1:1</span></label>
-                    <label><input type="checkbox" id="gp-set-tagmode" ${s.imgTagMode ? 'checked' : ''}><span>Booru-теги (для NovelAI/аниме-моделей)</span></label>
-                    <label><input type="checkbox" id="gp-set-imgcontext" ${s.imageGenExtensionContext !== false ? 'checked' : ''}><span>Пресеты и лорбуки из расширения картинок</span></label>
-                    <label><input type="checkbox" id="gp-set-extblocks" ${s.externalBlocks !== false ? 'checked' : ''}><span>Читать телефон из внешних блоков</span></label>
+                    <label><input type="checkbox" id="gp-set-square" ${s.imageGenSquare !== false ? 'checked' : ''}><span>Square 1:1 post images</span></label>
+                    <label><input type="checkbox" id="gp-set-tagmode" ${s.imgTagMode ? 'checked' : ''}><span>Booru tags (for NovelAI/anime models)</span></label>
+                    <label><input type="checkbox" id="gp-set-imgcontext" ${s.imageGenExtensionContext !== false ? 'checked' : ''}><span>Image extension presets and lorebooks</span></label>
+                    <label><input type="checkbox" id="gp-set-extblocks" ${s.externalBlocks !== false ? 'checked' : ''}><span>Read phone from external blocks</span></label>
                 </div>
-                <label class="gp-settings-field"><span>Публичные посты</span><textarea id="gp-set-imgprompt-ig" class="text_pole" rows="3"></textarea></label>
-                <label class="gp-settings-field"><span>Закрытые посты</span><textarea id="gp-set-imgprompt-of" class="text_pole" rows="3"></textarea></label>
-                <label class="gp-settings-field"><span>Твич: чужой эфир</span><textarea id="gp-set-imgprompt-twwatch" class="text_pole" rows="3"></textarea></label>
-                <label class="gp-settings-field"><span>Твич: свой эфир</span><textarea id="gp-set-imgprompt-twmy" class="text_pole" rows="3"></textarea></label>
-                <div class="gp-settings-wide gp-settings-align-end"><button id="gp-imgprompt-apply" type="button" class="menu_button">Применить</button></div>
+                <label class="gp-settings-field"><span>Public posts</span><textarea id="gp-set-imgprompt-ig" class="text_pole" rows="3"></textarea></label>
+                <label class="gp-settings-field"><span>Private posts</span><textarea id="gp-set-imgprompt-of" class="text_pole" rows="3"></textarea></label>
+                <label class="gp-settings-field"><span>Twitch: other streams</span><textarea id="gp-set-imgprompt-twwatch" class="text_pole" rows="3"></textarea></label>
+                <label class="gp-settings-field"><span>Twitch: own stream</span><textarea id="gp-set-imgprompt-twmy" class="text_pole" rows="3"></textarea></label>
+                <div class="gp-settings-wide gp-settings-align-end"><button id="gp-imgprompt-apply" type="button" class="menu_button">Apply</button></div>
             </div>
         </details>
 
         <details class="gp-settings-group">
-            <summary><i class="fa-solid fa-sliders"></i><span><b>Поведение</b><small>Журнал, инжект и плавающая кнопка</small></span><i class="fa-solid fa-chevron-down gp-settings-chevron"></i></summary>
+            <summary><i class="fa-solid fa-sliders"></i><span><b>Behavior</b><small>Journal, injection, and floating button</small></span><i class="fa-solid fa-chevron-down gp-settings-chevron"></i></summary>
             <div class="gp-settings-group-body">
                 <div class="gp-settings-checks">
-                    <label><input type="checkbox" id="gp-set-sociallog" ${s.socialLogToChat !== false ? 'checked' : ''}><span>Журнал соцсетей в чат</span></label>
-                    <label><input type="checkbox" id="gp-set-rpsms" ${s.captureRoleplaySms !== false ? 'checked' : ''}><span>Переносить мои СМС из ролевой</span></label>
-                    <label><input type="checkbox" id="gp-set-compact" ${s.compactRules ? 'checked' : ''}><span>Компактные правила в инжекте</span></label>
-                    <label><input type="checkbox" id="gp-set-safearea" ${s.forceSafeArea ? 'checked' : ''}><span>Экран с системной панелью (сдвинуть телефон)</span></label>
+                    <label><input type="checkbox" id="gp-set-sociallog" ${s.socialLogToChat !== false ? 'checked' : ''}><span>Record social activity in chat</span></label>
+                    <label><input type="checkbox" id="gp-set-rpsms" ${s.captureRoleplaySms !== false ? 'checked' : ''}><span>Capture my RP SMS</span></label>
+                    <label><input type="checkbox" id="gp-set-compact" ${s.compactRules ? 'checked' : ''}><span>Compact injection rules</span></label>
+                    <label><input type="checkbox" id="gp-set-safearea" ${s.forceSafeArea ? 'checked' : ''}><span>Screen with system status bar (shift phone)</span></label>
                 </div>
                 <div class="gp-settings-actions">
-                    <button class="menu_button gp-settings-reset" id="gp-reset-fab" type="button">Сбросить позицию кнопки</button>
-                    <button class="menu_button gp-settings-reset" id="gp-show-report" type="button">Отчёт: последние действия</button>
-                    <button class="menu_button gp-settings-reset gp-settings-danger" id="gp-wipe-chat" type="button">Очистить телефон в этом чате</button>
-                    <button class="menu_button gp-settings-reset gp-settings-danger" id="gp-factory-reset" type="button">Сброс к заводским настройкам</button>
+                    <button class="menu_button gp-settings-reset" id="gp-reset-fab" type="button">Reset button position</button>
+                    <button class="menu_button gp-settings-reset" id="gp-show-report" type="button">Report: recent activity</button>
+                    <button class="menu_button gp-settings-reset gp-settings-danger" id="gp-wipe-chat" type="button">Wipe phone data in this chat</button>
+                    <button class="menu_button gp-settings-reset gp-settings-danger" id="gp-factory-reset" type="button">Factory reset</button>
                 </div>
                 <pre id="gp-report-box" class="gp-report-box" hidden></pre>
             </div>
@@ -216,16 +213,8 @@ function setupSettingsPanel() {
             ? (enabled ? 'Enabled' : 'Disabled')
             : (enabled ? 'Включён' : 'Выключен');
     };
-    $('#gp-set-lang').on('click mousedown', event => event.stopPropagation());
     translatePanel();
     updatePanelStatus();
-    $('#gp-set-lang').on('change', function () {
-        getSettings().lang = this.value === 'en' ? 'en' : 'ru';
-        saveSettingsDebounced();
-        translatePanel();
-        updatePanelStatus();
-        if (isPhoneOpen()) render();
-    });
     $('#gp-set-enabled').on('change', function () {
         getSettings().isEnabled = this.checked;
         saveSettingsDebounced();
@@ -350,7 +339,7 @@ function setupSettingsPanel() {
         invalidateChatCache();
         onExternalBlocksChanged();
     });
-    // Промпты сохраняются сами, как только уходит фокус: «Применить» легко
+    // Промпты сохраняются сами, как только уходит фокус: «Apply» легко
     // не заметить, и генерация уходила со старым текстом
     const saveImgPrompts = () => {
         getSettings().imgPromptIg = $('#gp-set-imgprompt-ig').val() || '';

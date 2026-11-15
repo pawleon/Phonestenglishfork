@@ -19,18 +19,18 @@ function purchasePaymentJournal(payment, seller = false) {
 
 // Категории (иконки FontAwesome). hint — подсказка модели про ассортимент.
 export const SHOP_CATS = [
-    { id: 'food', name: 'Доставка еды', icon: 'fa-burger', hint: 'Restaurants / food delivery: dishes, cuisines, combos, desserts.' },
-    { id: 'grocery', name: 'Продукты', icon: 'fa-basket-shopping', hint: 'Grocery / supermarket goods and everyday products.' },
-    { id: 'clothes', name: 'Одежда', icon: 'fa-shirt', hint: 'Clothing stores: dresses, outerwear, shoes, accessories — fitting local fashion.' },
-    { id: 'beauty', name: 'Косметика', icon: 'fa-spray-can-sparkles', hint: 'Cosmetics / beauty: makeup, skincare, perfume, haircare.' },
-    { id: 'kids', name: 'Детские товары', icon: 'fa-baby-carriage', hint: 'Baby & kids goods: clothes, toys, strollers, care products, nursery.' },
-    { id: 'tech', name: 'Бытовая техника', icon: 'fa-blender', hint: 'Home appliances and electronics (fridges, phones, gadgets).' },
-    { id: 'jewelry', name: 'Ювелирка', icon: 'fa-gem', hint: 'Jewelry: rings, necklaces, earrings, luxury watches.' },
-    { id: 'furniture', name: 'Мебель', icon: 'fa-couch', hint: 'Furniture: sofas, beds, tables, storage.' },
-    { id: 'home', name: 'Товары для дома', icon: 'fa-house-chimney', hint: 'Home goods, decor, kitchenware, textiles.' },
-    { id: 'adult', name: 'Секс-шоп', icon: 'fa-fire', hint: 'Adult store — toys, lingerie, NSFW items. Be explicit and tasteful, do not sanitize.' },
-    { id: 'hotels', name: 'Отели', icon: 'fa-hotel', hint: 'Hotels — each "store" is a hotel, items are room types per night with prices.' },
-    { id: 'travel', name: 'Тур-агенство', icon: 'fa-plane', hint: 'Travel agency — each "store" is an operator, items are tour packages/trips with prices.' },
+    { id: 'food', name: 'Food delivery', icon: 'fa-burger', hint: 'Restaurants / food delivery: dishes, cuisines, combos, desserts.' },
+    { id: 'grocery', name: 'Groceries', icon: 'fa-basket-shopping', hint: 'Grocery / supermarket goods and everyday products.' },
+    { id: 'clothes', name: 'Clothing', icon: 'fa-shirt', hint: 'Clothing stores: dresses, outerwear, shoes, accessories — fitting local fashion.' },
+    { id: 'beauty', name: 'Beauty and cosmetics', icon: 'fa-spray-can-sparkles', hint: 'Cosmetics / beauty: makeup, skincare, perfume, haircare.' },
+    { id: 'kids', name: 'Baby and kids', icon: 'fa-baby-carriage', hint: 'Baby & kids goods: clothes, toys, strollers, care products, nursery.' },
+    { id: 'tech', name: 'Home appliances', icon: 'fa-blender', hint: 'Home appliances and electronics (fridges, phones, gadgets).' },
+    { id: 'jewelry', name: 'Jewelry', icon: 'fa-gem', hint: 'Jewelry: rings, necklaces, earrings, luxury watches.' },
+    { id: 'furniture', name: 'Furniture', icon: 'fa-couch', hint: 'Furniture: sofas, beds, tables, storage.' },
+    { id: 'home', name: 'Home goods', icon: 'fa-house-chimney', hint: 'Home goods, decor, kitchenware, textiles.' },
+    { id: 'adult', name: 'Adult store', icon: 'fa-fire', hint: 'Adult store — toys, lingerie, NSFW items. Be explicit and tasteful, do not sanitize.' },
+    { id: 'hotels', name: 'Hotels', icon: 'fa-hotel', hint: 'Hotels — each "store" is a hotel, items are room types per night with prices.' },
+    { id: 'travel', name: 'Travel agencies', icon: 'fa-plane', hint: 'Travel agency — each "store" is an operator, items are tour packages/trips with prices.' },
 ];
 
 // Кастомные категории юзера (per-chat): «пропиши какой магазин нужен»

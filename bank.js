@@ -134,7 +134,7 @@ export function addTransaction({ amount, label, category = 'другое', silen
     const external = amt < 0 && payer !== 'user';
     const tx = {
         id: genId(), amount: amt,
-        label: String(label || '').slice(0, 60) || (amt > 0 ? 'Поступление' : 'Списание'),
+        label: String(label || '').slice(0, 60) || (amt > 0 ? 'Money received' : 'Payment'),
         category: String(category || 'другое').slice(0, 24), time: Date.now(),
     };
     if (external) { tx.external = true; tx.payer = String(payer).slice(0, 80); }
@@ -184,7 +184,7 @@ export function takeLoan({ name, amount, months, rate = 0.18, day = 1, kind = 'p
     const { principal, months:m, rate:r, monthly } = calculateLoan({amount:mortgage ? price-down : amount, months, rate});
     if (principal <= 0) return null;
     const loan = {
-        id: genId(), name: String(name || (mortgage ? 'Ипотека' : 'Кредит')).slice(0, 40),
+        id: genId(), name: String(name || (mortgage ? 'Mortgage' : 'Loan')).slice(0, 40),
         principal, remaining:principal, monthly, months:m, rate:r,
         kind:['personal','auto','installment','mortgage'].includes(kind) ? kind : 'personal',
         interestModel:'annuity', paymentsMade:0,
@@ -194,9 +194,9 @@ export function takeLoan({ name, amount, months, rate = 0.18, day = 1, kind = 'p
     };
     b.loans.unshift(loan);
     if (mortgage) {
-        if (down) addTransaction({ amount:-down, label:`Взнос за жильё «${loan.name}»`, category:'жильё', silent:true });
+        if (down) addTransaction({ amount:-down, label:`Housing down payment: ${loan.name}`, category:'жильё', silent:true });
     } else {
-        addTransaction({ amount:principal, label:`Кредит «${loan.name}»`, category:'кредит', silent:true });
+        addTransaction({ amount:principal, label:`Loan: ${loan.name}`, category:'кредит', silent:true });
     }
     saveMeta();
     return loan;
@@ -255,7 +255,7 @@ function recordLoanPayment(event) {
     if (!Number.isFinite(pay) || pay <= 0) return;
     const interest = !early && loan.interestModel === 'annuity' ? roundMoney(loan.remaining * loan.rate / 12) : 0;
     const principal = Math.min(loan.remaining, Math.max(0, roundMoney(pay - interest)));
-    const tx = addTransaction({ amount:-pay, label:`${event.mode === 'full' ? 'Полное погашение' : early ? 'Досрочное погашение' : 'Платёж'} · ${loan.name}`, category:loan.kind === 'mortgage' ? 'ипотека' : 'кредит', payer:event.payer, loanId:loan.id, silent:true });
+    const tx = addTransaction({ amount:-pay, label:`${event.mode === 'full' ? 'Paid off in full' : early ? 'Early repayment' : 'Payment'} · ${loan.name}`, category:loan.kind === 'mortgage' ? 'ипотека' : 'кредит', payer:event.payer, loanId:loan.id, silent:true });
     if (!tx) return;
     tx.loanPayment = { id:loan.id, principal, installment:!early, month:currentYearMonth(), previousMonth:loan.lastPaidMonth };
     loan.remaining = roundMoney(Math.max(0, loan.remaining - principal));
@@ -306,7 +306,7 @@ export function addRecurring({ name, amount, day, category = 'подписка',
     if (!sum) return null;
     if (repeat === 'once' && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const rec = {
-        id: genId(), name: String(name || '').slice(0, 40) || 'Платёж',
+        id: genId(), name: String(name || '').slice(0, 40) || 'Payment',
         amount:sum, repeat:repeat === 'once' ? 'once' : 'monthly', date,
         day: Math.max(1, Math.min(31, parseInt(day) || 1)),
         category: String(category || 'подписка').slice(0, 24), lastPaidMonth: null,
@@ -683,7 +683,7 @@ function parseBankSms(smsJson, userName = '', sentAt = 0) {
     else if (SPEND_RE.test(text)||SPEND_RE.test(directionText)) sign = -1;
     if (!sign) return null;
     // Метка: кусок текста без суммы, коротко
-    const label = directionText.slice(0, 50) || (sign < 0 ? 'Списание (смс банка)' : 'Пополнение (смс банка)');
+    const label = directionText.slice(0, 50) || (sign < 0 ? 'Bank SMS debit' : 'Bank SMS deposit');
     return bankEvent({ amount:sign * amount, label, category:'смс банка', payer:payer || 'user' }, userName);
 }
 
@@ -697,7 +697,7 @@ function applyBankEvent(event, msgIndex) {
         return recordLoanPayment(event);
     }
     if (takeSponsoredPurchase(b, event, msgIndex)) return null;
-    return addTransaction({ ...event, label:event.label || 'Из ролевой', silent:true,
+    return addTransaction({ ...event, label:event.label || 'From roleplay', silent:true,
         historyOnly:!event.external && takeSynced(b, event.amount, msgIndex) });
 }
 

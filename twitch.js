@@ -40,7 +40,7 @@ export function setTwitchNick(nick) {
 // Для журнала: ролевая должна понимать, что ник в чате — это она
 function userAs() {
     const nick = getTwitchNick();
-    return nick === getUserName() ? getUserName() : `${getUserName()} (на твиче под ником ${nick})`;
+    return nick === getUserName() ? getUserName() : `${getUserName()} (on Twitch as ${nick})`;
 }
 
 export function findStream(id) { return getTwitch().streams.find(s => s.id === id) || null; }
@@ -49,12 +49,12 @@ let _inflight = false;
 export function twitchBusy() { return _inflight; }
 
 export async function refreshStreams() {
-    if (_inflight) throw new Error('уже генерируется');
+    if (_inflight) throw new Error('Already generating');
     _inflight = true;
     try {
         const t = getTwitch();
         const arr = await generateStreamList(t.streams.map(s => `${s.streamer}: ${s.title}`));
-        if (!Array.isArray(arr) || !arr.length) throw new Error('Эфиры не сгенерировались — попробуй ещё раз');
+        if (!Array.isArray(arr) || !arr.length) throw new Error('Failed to generate streams — try again');
         t.streams = arr.filter(s => s && s.streamer && s.title).slice(0, 6).map(s => ({
             id: genId(),
             streamer: String(s.streamer).slice(0, 32),
@@ -85,7 +85,7 @@ function pushChat(target, arr, cap = 60) {
 // Тик чужого стрима: событие на экране (и реакция на коммент/донат юзера).
 // Возвращает true, если сцена ИЗМЕНИЛАСЬ (пора перерисовать кадр).
 export async function tickStream(id, userComment = null, donation = null) {
-    if (_inflight) throw new Error('уже генерируется');
+    if (_inflight) throw new Error('Already generating');
     const s = findStream(id);
     if (!s) return false;
     // Первое касание эфира: ролевая должна знать, что она сейчас его смотрит.
@@ -94,7 +94,7 @@ export async function tickStream(id, userComment = null, donation = null) {
         s.watched = true;
         saveMeta();
         if (!userComment && !donation) {
-            logSocialToChat(`${userAs()} смотрит стрим «${s.title}» (${s.streamer}): ${s.scene || s.category}`);
+            logSocialToChat(`${userAs()} watches stream “${s.title}” (${s.streamer}): ${s.scene || s.category}`);
         }
     }
     if (userComment || donation) {
@@ -103,13 +103,13 @@ export async function tickStream(id, userComment = null, donation = null) {
         s.chat = [...s.chat, entry].slice(-60);
         saveMeta();
         logSocialToChat(donation
-            ? `${userAs()} донатит стримеру ${s.streamer} ${fmtMoney(donation.amount)} на стриме «${s.title}»${userComment ? ` с сообщением: «${userComment}»` : ''}`
-            : `${userAs()} смотрит стрим «${s.title}» (${s.streamer}) и пишет в чат: «${userComment}»`);
+            ? `${userAs()} donates to streamer ${s.streamer} ${fmtMoney(donation.amount)} during stream “${s.title}”${userComment ? ` with message: “${userComment}”` : ''}`
+            : `${userAs()} watches stream “${s.title}” (${s.streamer}) and writes in chat: “${userComment}”`);
     }
     _inflight = true;
     try {
         const tick = await generateStreamTick(s, s.chat, userComment, donation, getTwitchNick());
-        if (!tick) throw new Error('Стрим завис — попробуй ещё раз');
+        if (!tick) throw new Error('Stream stalled — try again');
         const oldScene = s.scene;
         if (tick.scene) s.scene = String(tick.scene).slice(0, 300);
         if (tick.streamer) s.chat = [...s.chat, { id: genId(), author: s.streamer, text: String(tick.streamer).slice(0, 300), host: true }].slice(-60);
@@ -126,9 +126,9 @@ export async function tickStream(id, userComment = null, donation = null) {
 export async function donateToStream(id, amount, text) {
     const s = findStream(id);
     amount = Math.round(Number(amount) || 0);
-    if (!s || amount <= 0) throw new Error('Сумма доната должна быть больше нуля');
-    if (getBank().balance < amount) throw new Error('Не хватает денег на счету');
-    addTransaction({ amount: -amount, label: `Донат: ${s.streamer}`, category: 'донат', silent: true });
+    if (!s || amount <= 0) throw new Error('Donation amount must be above zero');
+    if (getBank().balance < amount) throw new Error('Insufficient account balance');
+    addTransaction({ amount: -amount, label: `Donation: ${s.streamer}`, category: 'donation', silent: true });
     return tickStream(id, text || null, { amount });
 }
 
@@ -136,7 +136,7 @@ export async function donateToStream(id, amount, text) {
 export function startMyStream(title, category) {
     const t = getTwitch();
     t.myStream = {
-        title: String(title || 'Без названия').slice(0, 90),
+        title: String(title || 'Untitled').slice(0, 90),
         category: String(category || 'IRL').slice(0, 32),
         viewers: 3 + Math.floor(Math.random() * 12),
         peak: 0,
@@ -147,12 +147,12 @@ export function startMyStream(title, category) {
         msgCount: 0,
     };
     saveMeta();
-    logSocialToChat(`${getUserName()} запускает свой стрим на канале ${getTwitchNick()}: «${t.myStream.title}» (${t.myStream.category})`);
+    logSocialToChat(`${getUserName()} starts streaming on channel ${getTwitchNick()}: “${t.myStream.title}” (${t.myStream.category})`);
     return t.myStream;
 }
 
 export async function tickMyStream(userLine = null) {
-    if (_inflight) throw new Error('уже генерируется');
+    if (_inflight) throw new Error('Already generating');
     const t = getTwitch();
     const my = t.myStream;
     if (!my) return false;
@@ -164,16 +164,16 @@ export async function tickMyStream(userLine = null) {
     _inflight = true;
     try {
         const tick = await generateMyStreamTick(my, my.chat, userLine, getTwitchNick());
-        if (!tick) throw new Error('Зрители молчат — попробуй ещё раз');
+        if (!tick) throw new Error('No viewer replies — try again');
         pushChat(my, tick.chat);
         // Донаты зрителей: деньги в банк + алерты для оверлея
         const alerts = [];
         for (const d of (Array.isArray(tick.donations) ? tick.donations : []).slice(0, 2)) {
             const amt = Math.round(Number(d?.amount) || 0);
             if (amt <= 0) continue;
-            const from = String(d.from || 'зритель').slice(0, 32);
+            const from = String(d.from || 'viewer').slice(0, 32);
             const dText = String(d.text || '').slice(0, 200);
-            addTransaction({ amount: amt, label: `Донат от ${from}`, category: 'стрим', silent: true });
+            addTransaction({ amount: amt, label: `Donation from ${from}`, category: 'stream', silent: true });
             my.donTotal = (my.donTotal || 0) + amt;
             my.chat = [...my.chat, { id: genId(), author: from, text: dText, don: amt }].slice(-60);
             alerts.push({ from, amount: amt, text: dText });
@@ -187,9 +187,9 @@ export async function tickMyStream(userLine = null) {
         // Холостой тик (зрители сами по себе) не логируем, чтобы не сорить.
         if (userLine || alerts.length) {
             const donLine = alerts.length
-                ? ` Донаты в эфир: ${alerts.map(a => `${a.from} — ${fmtMoney(a.amount)}${a.text ? ` («${a.text}»)` : ''}`).join(', ')}.`
+                ? ` Stream donations: ${alerts.map(a => `${a.from} — ${fmtMoney(a.amount)}${a.text ? ` (“${a.text}”)` : ''}`).join(', ')}.`
                 : '';
-            logSocialToChat(`${getUserName()} в прямом эфире на канале ${getTwitchNick()} («${my.title}», зрителей ${my.viewers})${userLine ? `: ${userLine}` : ''}.${donLine}`);
+            logSocialToChat(`${getUserName()} is live on channel ${getTwitchNick()} (“${my.title}”, ${my.viewers} viewers)${userLine ? `: ${userLine}` : ''}.${donLine}`);
         }
         return { sceneChanged: my.scene !== oldScene, alerts };
     } finally {
@@ -206,7 +206,7 @@ export function twitchInjectLine() {
     const mins = Math.max(1, Math.round((Date.now() - (my.startedAt || Date.now())) / 60000));
     const last = (my.chat || []).slice(-3)
         .map(c => `${c.author}: "${String(c.text || '').slice(0, 70)}"`).join(' | ');
-    return `[{{user}} IS LIVE RIGHT NOW — streaming from their phone on the channel "${getTwitchNick()}": «${my.title}»${my.category ? ` (${my.category})` : ''}, ${my.viewers || 0} viewers, on air for ~${mins} min. On camera now: ${my.scene || 'they just went live'}.${last ? ` Latest stream chat: ${last}` : ''} This is happening IN THE SCENE: they are in front of a camera with an audience watching, so anything happening around them is semi-public. Characters who know their channel may be watching and may text or call them about it. Do NOT write the stream chat yourself — the app generates it.]`;
+    return `[{{user}} IS LIVE RIGHT NOW — streaming from their phone on the channel "${getTwitchNick()}": “${my.title}”${my.category ? ` (${my.category})` : ''}, ${my.viewers || 0} viewers, on air for ~${mins} min. On camera now: ${my.scene || 'they just went live'}.${last ? ` Latest stream chat: ${last}` : ''} This is happening IN THE SCENE: they are in front of a camera with an audience watching, so anything happening around them is semi-public. Characters who know their channel may be watching and may text or call them about it. Do NOT write the stream chat yourself — the app generates it.]`;
 }
 
 export function endMyStream() {
@@ -214,7 +214,7 @@ export function endMyStream() {
     const my = t.myStream;
     if (!my) return;
     const mins = Math.max(1, Math.round((Date.now() - (my.startedAt || Date.now())) / 60000));
-    logSocialToChat(`${getUserName()} (канал ${getTwitchNick()}) заканчивает стрим «${my.title}»: ~${mins} мин в эфире, пик зрителей ${my.peak || my.viewers}${my.donTotal ? `, донатов на ${fmtMoney(my.donTotal)}` : ''}.`);
+    logSocialToChat(`${getUserName()} (channel ${getTwitchNick()}) ends stream “${my.title}”: ~${mins} minutes live, peak ${my.peak || my.viewers} viewers${my.donTotal ? `, donations totaling ${fmtMoney(my.donTotal)}` : ''}.`);
     t.myStream = null;
     saveMeta();
 }

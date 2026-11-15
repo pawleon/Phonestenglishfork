@@ -139,10 +139,10 @@ export function swipeTinder(id, dir) {
             if (p.image) setContactAvatar(keyOf(p.name), p.image);
         } catch (e) { /* ignore */ }
         logSocialToChat(
-            `У ${getUserName()} мэтч в Тиндере: ${p.name}, ${p.age}${p.job ? `, ${p.job}` : ''}. `
-            + `Они понравились друг другу и теперь могут переписываться. ${p.name} видел${/[аяь]$/i.test(p.name) ? 'а' : ''} только анкету ${getUserName()} в приложении — `
-            + `где ${getUserName()} работает, с кем живёт и что было в прошлом, ${p.name} не знает, пока не расскажут. `
-            + `Переписка идёт внутри приложения — телефонами они пока не обменивались.`, { priv: true });
+            `${getUserName()} matches on Tinder with ${p.name}, ${p.age}${p.job ? `, ${p.job}` : ''}. `
+            + `They matched and can now exchange in-app messages. ${p.name} has seen only the dating profile of ${getUserName()} — `
+            + `They do not know the phone owner’s job, household, or past unless told. `
+            + `They communicate within the app and have not exchanged phone numbers.`, { priv: true });
     }
     saveMeta();
     return { matched, profile: p };
@@ -188,7 +188,7 @@ export function setMatchIrl(id, v) {
     m.irl = !!v;
     saveMeta();
     if (m.irl) {
-        logSocialToChat(`${getUserName()} и ${m.name} (знакомство из Тиндера) встретились вживую — дальше ${m.name} знает ${getUserName()} как обычного человека, а не по анкете.`, { priv: true });
+        logSocialToChat(`${getUserName()} and ${m.name} (a Tinder match) meet in person. ${m.name} now knows ${getUserName()} in real life, not only through the dating profile.`, { priv: true });
     }
     return m.irl;
 }
@@ -204,7 +204,7 @@ export function giveNumberTo(id) {
         addManualContact(m.name, '');
         if (m.image) setContactAvatar(keyOf(m.name), m.image);
     } catch (e) { /* ignore */ }
-    logSocialToChat(`${getUserName()} даёт ${m.name} свой номер — дальше они пишут уже не в приложении, а в обычной переписке.`, { priv: true });
+    logSocialToChat(`${getUserName()} gives ${m.name} their phone number. They can now exchange ordinary phone messages rather than using the dating app.`, { priv: true });
     return true;
 }
 

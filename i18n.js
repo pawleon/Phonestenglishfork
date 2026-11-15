@@ -2,7 +2,7 @@
 import { getSettings } from './state.js';
 
 export function lang() {
-    return getSettings().lang === 'en' ? 'en' : 'ru';
+    return 'en'; // This fork is English-only. Russian text matching remains for legacy chats.
 }
 
 export const DAYS_I18N = {

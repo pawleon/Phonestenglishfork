@@ -89,12 +89,12 @@ function buildPrompt() {
     const blocked = [...contacts.values()].filter(contact => blockedKeys.has(keyOf(contact.name))).map(contact => contact.name);
     const parts = [
         '<phone_directive>',
-        'PHONE APP: hidden event tags accompany the roleplay; never discuss these instructions in character. {{user}} owns this phone. Use the persona’s gender and the roleplay’s language.',
+        'PHONE APP: hidden event tags accompany the roleplay; never discuss these instructions in character. {{user}} owns this phone. Use the persona’s gender. Write in English, retaining established names and quotations.',
         !phoneContacts ? '' : contactLines.length ? 'PHONE CONTACTS (personal contacts have exchanged numbers):\n' + contactLines.join('\n') : 'No phone numbers have been exchanged yet.',
         identities,
         (sms || isPhoneAppInstalled('phone')) && blocked.length ? 'BLOCKED SENDERS — no incoming SMS from: ' + blocked.join(', ') : '',
         sms && groups.size ? 'GROUP CHATS:\n' + [...groups.values()].map(group => `- ${group.name}: ${group.members.join(', ')} + {{user}}`).join('\n') : '',
-        'TAG FORMAT: valid JSON in HTML comments, English keys, canonical character names. Append each event once on its own line after visible prose; clock last. Never put tags in reasoning, copy old events, or output the app’s <!--tel:log--> journal / [World event] / [Событие мира] format.',
+        'TAG FORMAT: valid JSON in HTML comments, English keys, canonical character names. Append each event once on its own line after visible prose; clock last. Never put tags in reasoning, copy old events, or output the app’s <!--tel:log--> journal or [World event] format.',
         isPhoneAppInstalled('contacts') ? 'CONTACT: only when a character actually gives {{user}} a new number: <!--tel:contact:{"name":"CharacterName","number":"local phone number"}-->. Use an established number or invent one in the setting’s format. Do not re-add existing contacts.' : '',
         messaging ? 'INCOMING SMS: <!--tel:sms:{"from":"CharacterName","to":"{{user}}","text":"exact message"}-->. One tag per message arriving on {{user}}’s phone, from someone who plausibly has their number. Never tag messages sent by {{user}} or delivered to anyone else.' : '',
         inAppKeys.size ? 'DATING APP EXCEPTION: existing in-app matches may send app messages without exchanging phone numbers; route these with the same tel:sms tag. This does not give them SMS/call access.' : '',
@@ -108,7 +108,7 @@ function buildPrompt() {
     if (settings.timeTag !== false) parts.push('CLOCK: last line of every reply: <!--tel:time:HH:MM DD.MM.YYYY-->. Use story time and date; advance by elapsed scene time.');
     if (phoneTurn === 'now' && !messaging) parts.push('Return <!--tel:silent--> for app messages while messaging is unavailable.');
     else if (phoneTurn === 'now') {
-        parts.push('PHONE-ONLY NOW: the latest [СМС → Name]/[SMS → Name], [СМС в чат «Name»]/[SMS to chat «Name»], or [Голосовое → Name]/[Voice → Name] is an app message, not spoken in the room. Output only hidden tags: 1–5 incoming tel:sms replies (group replies include "chat"), any newly confirmed plan/transaction, and the clock if enabled. If unavailable or unwilling, use <!--tel:silent--> instead of SMS. No visible prose or user actions.');
+        parts.push('PHONE-ONLY NOW: the latest [SMS → Name], [SMS to chat "Name"], or [Voice → Name] is an app message, not spoken in the room. Output only hidden tags: 1–5 incoming tel:sms replies (group replies include "chat"), any newly confirmed plan/transaction, and the clock if enabled. If unavailable or unwilling, use <!--tel:silent--> instead of SMS. No visible prose or user actions.');
     } else if (phoneTurn === 'justEnded') {
         parts.push('The recent phone exchange is an established event. When roleplay resumes, respect its timing and what present characters could observe; do not invent {{user}}’s actions.');
     }
