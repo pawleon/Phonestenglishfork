@@ -246,8 +246,10 @@ export function toggleStoryLike(story) {
     if (story.liked && !story.likeLogged) {
         story.likeLogged = true;
         try {
-            const what = story.caption || story.imgDesc || 'сторис';
-            logSocialToChat(`${getUserName()} лайкает сторис ${story.author} («${String(what).slice(0, 60)}»)`);
+            const what = story.caption || story.imgDesc || (lang() === 'en' ? 'story' : 'сторис');
+            logSocialToChat(lang() === 'en'
+                ? `${getUserName()} likes ${story.author}'s story (“${String(what).slice(0, 60)}”)`
+                : `${getUserName()} лайкает сторис ${story.author} («${String(what).slice(0, 60)}»)`);
         } catch (e) { /* ignore */ }
     }
     saveMeta();
@@ -567,9 +569,10 @@ function igMarker(id) { return `ig:${id}`; }
 export function logIgPost(post) {
     if (!post) return;
     removeJournalEntry(igMarker(post.id));
-    const what = post.imgDesc ? ` (на фото: ${String(post.imgDesc).slice(0, 200)})` : '';
-    const cap = post.caption ? `, подпись: «${String(post.caption).slice(0, 200)}»` : '';
-    logSocialToChat(`${getUserName()} публикует фото в Instagram${what}${cap}`, { marker: igMarker(post.id) });
+    const english = lang() === 'en';
+    const what = post.imgDesc ? (english ? ` (photo: ${String(post.imgDesc).slice(0, 200)})` : ` (на фото: ${String(post.imgDesc).slice(0, 200)})`) : '';
+    const cap = post.caption ? (english ? `, caption: “${String(post.caption).slice(0, 200)}”` : `, подпись: «${String(post.caption).slice(0, 200)}»`) : '';
+    logSocialToChat(`${getUserName()} ${english ? 'posts a photo on Instagram' : 'публикует фото в Instagram'}${what}${cap}`, { marker: igMarker(post.id) });
 }
 
 export function postIg({ image = null, imgDesc = '', caption = '' }) {
@@ -636,15 +639,19 @@ export function ofIsText(post) { return !post?.image && !post?.imgDesc; }
 
 // Что именно лежит на странице — одной строкой и для журнала, и для сводки
 function ofPostLine(post) {
+    const english = lang() === 'en';
     if (ofIsText(post)) {
         const t = String(post.caption || '').trim();
-        return `${t ? `текстовая запись: «${t.slice(0, 220)}»` : 'пустая запись'}${post.price ? `, доступ за $${post.price}` : ''}`;
+        const description = english
+            ? (t ? `text post: “${t.slice(0, 220)}”` : 'empty post')
+            : (t ? `текстовая запись: «${t.slice(0, 220)}»` : 'пустая запись');
+        return `${description}${post.price ? (english ? `, access for ${post.price}` : `, доступ за ${post.price}`) : ''}`;
     }
     const parts = [];
-    if (post.imgDesc) parts.push(`на фото: ${String(post.imgDesc).slice(0, 160)}`);
-    if (post.caption) parts.push(`подпись: «${String(post.caption).slice(0, 200)}»`);
-    if (post.price) parts.push(`доступ за $${post.price}`);
-    return parts.join(', ') || 'фото без подписи';
+    if (post.imgDesc) parts.push(english ? `photo: ${String(post.imgDesc).slice(0, 160)}` : `на фото: ${String(post.imgDesc).slice(0, 160)}`);
+    if (post.caption) parts.push(english ? `caption: “${String(post.caption).slice(0, 200)}”` : `подпись: «${String(post.caption).slice(0, 200)}»`);
+    if (post.price) parts.push(english ? `access for ${post.price}` : `доступ за ${post.price}`);
+    return parts.join(', ') || (english ? 'photo without a caption' : 'фото без подписи');
 }
 
 export function postOf({ image = null, imgDesc = '', caption = '', price = 0 }) {
@@ -662,11 +669,10 @@ export function postOf({ image = null, imgDesc = '', caption = '', price = 0 }) 
     // внутри телефона: персонаж, узнавший про неё по сюжету, физически не мог
     // прочитать ни одного поста. Приватность держится формулировкой строки,
     // а не тем, что модель о постах вообще не знает.
-    logSocialToChat(
-        `${getUserName()} ${ofIsText(post) ? 'пишет' : 'выкладывает'} пост на своей закрытой странице по подписке (OnlyFans, подписчиков: ${s.ofSubs || 0}) — ${ofPostLine(post)}. `
-        + `Страница анонимная и платная: её содержимое видят только подписчики. Персонаж знает про неё ТОЛЬКО если в ролевой прямо сказано, что он подписан или как-то узнал; сам по себе никто об этом не догадывается и в разговоре не упоминает.`,
-        { marker: ofMarker(post.id), priv: true },
-    );
+    const privateLog = lang() === 'en'
+        ? `${getUserName()} ${ofIsText(post) ? 'writes' : 'uploads'} a post on their private subscription page (OnlyFans, subscribers: ${s.ofSubs || 0}) — ${ofPostLine(post)}. The page is anonymous and paid: only subscribers can see its contents. Another character knows about it ONLY if the roleplay explicitly establishes that they subscribe or learned about it; nobody automatically knows or mentions it.`
+        : `${getUserName()} ${ofIsText(post) ? 'пишет' : 'выкладывает'} пост на своей закрытой странице по подписке (OnlyFans, подписчиков: ${s.ofSubs || 0}) — ${ofPostLine(post)}. Страница анонимная и платная: её содержимое видят только подписчики. Персонаж знает про неё ТОЛЬКО если в ролевой прямо сказано, что он подписан или как-то узнал; сам по себе никто об этом не догадывается и в разговоре не упоминает.`;
+    logSocialToChat(privateLog, { marker: ofMarker(post.id), priv: true });
     return post;
 }
 
@@ -3693,7 +3699,7 @@ export async function logSocialToChat(text, { marker = '', priv = false, context
             // tel:priv — то, что произошло в телефоне наедине: переписка,
             // Тиндер, закрытая страница, заметки. Ролевая это видит, а вот
             // генераторы «что говорит город» такие строки не получают.
-            mes: `<!--tel:log-->${priv ? '<!--tel:priv-->' : ''}${marker ? `<!--tel:mark:${String(marker).slice(0, 40)}-->` : ''}${context ? `<!--tel:context:${JSON.stringify(context).replace(/</g, '\\u003c')}-->` : ''}\n[Событие мира — соцсети/телефон] ${String(text).slice(0, 1500)}`,
+            mes: `<!--tel:log-->${priv ? '<!--tel:priv-->' : ''}${marker ? `<!--tel:mark:${String(marker).slice(0, 40)}-->` : ''}${context ? `<!--tel:context:${JSON.stringify(context).replace(/</g, '\\u003c')}-->` : ''}\n${lang() === 'en' ? '[World event — social media/phone]' : '[Событие мира — соцсети/телефон]'} ${String(text).slice(0, 1500)}`,
             extra: {
                 type: 'comment',
                 gen_id: Date.now(),
@@ -3735,7 +3741,7 @@ export async function removeJournalEntry(marker) {
 // Модель иногда копирует формат журнальной строки в свой прозаический
 // ответ — тогда телефон прятал весь пост, а в журнале появлялась подделка.
 // Вырезаем такие вставки из сообщений, которые писал НЕ телефон.
-const FAKE_LOG_RE = /<!--\s*tel:log\s*-->[^\n]*(?:\n\[Событие мира[^\n]*)?/gi;
+const FAKE_LOG_RE = /<!--\s*tel:log\s*-->[^\n]*(?:\n\[(?:Событие мира|World event)[^\n]*)?/gi;
 
 export function stripFakeJournal() {
     let chat = [];
@@ -3756,11 +3762,13 @@ export function logFeedDigest(where, items) {
     const arr = (Array.isArray(items) ? items : []).filter(Boolean).slice(0, 4);
     if (!arr.length) return;
     const parts = arr.map((x) => {
-        const who = x.author || 'Аккаунт';
+        const who = x.author || (lang() === 'en' ? 'Account' : 'Аккаунт');
         const what = String(x.text || x.caption || x.imgDesc || '').slice(0, 140);
         return what ? `${who}: «${what}»` : who;
     });
-    logSocialToChat(`В ${where} на телефоне ${getUserName()} появились новые посты — ${parts.join(' | ')}`);
+    logSocialToChat(lang() === 'en'
+        ? `New posts appeared in ${where} on ${getUserName()}'s phone — ${parts.join(' | ')}`
+        : `В ${where} на телефоне ${getUserName()} появились новые посты — ${parts.join(' | ')}`);
 }
 
 // Читаемая копия скрытого журнала, который реально лежит в истории чата и
@@ -3776,7 +3784,7 @@ export function getSocialJournalEntries() {
                 time: msg?.send_date || '',
                 text: String(msg?.mes || '')
                     .replace(/<!--\s*tel:[\s\S]*?-->/g, '')
-                    .replace(/^\s*\[Событие мира — соцсети\/телефон\]\s*/i, '')
+                    .replace(/^\s*\[(?:Событие мира — соцсети\/телефон|World event — social media\/phone)\]\s*/i, '')
                     .trim(),
                 image: msg?.extra?.image || null,
             }))

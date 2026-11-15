@@ -7,6 +7,16 @@ import { paymentPayer } from './bank-protocol.js';
 
 function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
+function purchasePaymentJournal(payment, seller = false) {
+    if (lang() === 'en') {
+        if (payment.payer === 'user') return ' Paid from the phone owner\'s account; already recorded by the bank.';
+        return ` Paid directly to the ${seller ? 'seller' : 'store'} by ${payment.payer} using their own money; ${getUserName()}'s account is unchanged. Payment already recorded.`;
+    }
+    if (payment.payer === 'user') return ' Оплачено со счёта владельца телефона; уже учтено банком.';
+    return ` Напрямую ${seller ? 'продавцу' : 'магазину'} платит ${payment.payer} своими деньгами; счёт ${getUserName()} не меняется. Оплата уже учтена.`;
+}
+
+
 // Категории (иконки FontAwesome). hint — подсказка модели про ассортимент.
 export const SHOP_CATS = [
     { id: 'food', name: 'Доставка еды', icon: 'fa-burger', hint: 'Restaurants / food delivery: dishes, cuisines, combos, desserts.' },
@@ -178,7 +188,10 @@ export function buyItem(catId, storeId, itemId) {
         open.price += item.price;
         saveMeta();
         try {
-            logSocialToChat(`${getUserName()} добавляет «${item.name}» (${store.name}) к заказу за ${fmtMoney(item.price)}.${payment.payer === 'user' ? ' Оплачено со счёта владельца телефона; уже учтено банком.' : ` Напрямую магазину платит ${payment.payer} своими деньгами; счёт ${getUserName()} не меняется. Оплата уже учтена.`}`);
+            const description = lang() === 'en'
+                ? `${getUserName()} adds “${item.name}” (${store.name}) to the order for ${fmtMoney(item.price)}.`
+                : `${getUserName()} добавляет «${item.name}» (${store.name}) к заказу за ${fmtMoney(item.price)}.`;
+            logSocialToChat(description + purchasePaymentJournal(payment));
         } catch (e) { /* ignore */ }
         return { ...open, merged: true };
     }
@@ -199,8 +212,14 @@ export function buyItem(catId, storeId, itemId) {
 
     // Событие для ролевой (скрытая строка в чат, уважает настройку журнала)
     try {
-        const verb = catId === 'hotels' ? 'бронирует' : (catId === 'travel' ? 'оформляет тур' : 'заказывает');
-        logSocialToChat(`${getUserName()} ${verb} «${item.name}» (${store.name}) за ${fmtMoney(item.price)}.${payment.payer === 'user' ? ' Оплачено со счёта владельца телефона; уже учтено банком.' : ` Напрямую продавцу платит ${payment.payer} своими деньгами; счёт ${getUserName()} не меняется. Оплата уже учтена.`}`);
+        const english = lang() === 'en';
+        const verb = catId === 'hotels'
+            ? (english ? 'books' : 'бронирует')
+            : (catId === 'travel' ? (english ? 'books' : 'оформляет тур') : (english ? 'orders' : 'заказывает'));
+        const description = english
+            ? `${getUserName()} ${verb} “${item.name}” (${store.name}) for ${fmtMoney(item.price)}.`
+            : `${getUserName()} ${verb} «${item.name}» (${store.name}) за ${fmtMoney(item.price)}.`;
+        logSocialToChat(description + purchasePaymentJournal(payment, true));
     } catch (e) { /* ignore */ }
     return order;
 }
@@ -323,8 +342,10 @@ export function advanceOrders() {
         events.push({ order: o, stage: next });
         if (next === 'done') {
             try {
-                const who = o.courier?.name ? `Курьер ${o.courier.name}` : 'Курьер';
-                logSocialToChat(`${who} доставил ${getUserName()} заказ «${o.item}» (${o.store})`);
+                const who = o.courier?.name ? (lang() === 'en' ? `Courier ${o.courier.name}` : `Курьер ${o.courier.name}`) : (lang() === 'en' ? 'The courier' : 'Курьер');
+                logSocialToChat(lang() === 'en'
+                    ? `${who} delivered ${getUserName()}'s order “${o.item}” (${o.store}).`
+                    : `${who} доставил ${getUserName()} заказ «${o.item}» (${o.store})`);
             } catch (e) { /* ignore */ }
         }
     }
@@ -388,7 +409,9 @@ export async function writeToCourier(orderId, text) {
     o.chat.push({ text: text.slice(0, 500), ts: Date.now(), user: true });
     saveMeta();
     try {
-        logSocialToChat(`${getUserName()} пишет курьеру ${o.courier.name}: «${text}»`);
+        logSocialToChat(lang() === 'en'
+            ? `${getUserName()} messages courier ${o.courier.name}: “${text}”`
+            : `${getUserName()} пишет курьеру ${o.courier.name}: «${text}»`);
     } catch (e) { /* ignore */ }
     const reply = await generateCourierReply(o, o.courier, o.chat, text, false, true);
     if (getMeta() !== owner) return null;
